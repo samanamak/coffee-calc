@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор заказа в кофейне</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #2b1a12 0%, #4a2c1d 100%);
+      color: #f3e9df; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .container {
+      background: #3a2216; border-radius: 14px; padding: 36px;
+      max-width: 520px; width: 100%; border: 1px solid #5a3624;
+    }
+    h1 { color: #e8a55c; text-align: center; font-size: 24px; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #b89a80; font-size: 13px; margin-bottom: 26px; }
+    .input-group { margin-bottom: 18px; }
+    label { display: block; margin-bottom: 7px; color: #d9c3b0; font-size: 14px; }
+    input, select {
+      width: 100%; padding: 11px 14px; background: #2b1a12; border: 1px solid #5a3624;
+      border-radius: 6px; color: #fff; font-size: 16px;
+    }
+    .row { display: flex; gap: 14px; }
+    .row .input-group { flex: 1; }
+    button {
+      width: 100%; padding: 13px; background: #e8a55c; color: #2b1a12; border: none;
+      border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px;
+    }
+    .result {
+      margin-top: 22px; padding: 18px; background: #2b1a12; border-radius: 8px;
+      border-left: 4px solid #e8a55c; display: none;
+    }
+    .result.show { display: block; }
+    .cost-display { font-size: 30px; font-weight: bold; color: #fff; text-align: center; margin: 12px 0; }
+    .info { margin-top: 12px; padding: 10px; background: rgba(232,165,92,0.12); border-radius: 6px; font-size: 13px; color: #d9c3b0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Калькулятор кофейни</h1>
+    <p class="subtitle">Оценка стоимости вашего заказа</p>
+
+    <div class="input-group">
+      <label>Напиток</label>
+      <select id="drink">
+        <option value="150">Эспрессо — 150 ₽</option>
+        <option value="200">Американо — 200 ₽</option>
+        <option value="250">Капучино — 250 ₽</option>
+        <option value="280">Латте — 280 ₽</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label>Количество</label>
+        <input type="number" id="quantity" min="1" value="1" placeholder="например, 2">
+      </div>
+      <div class="input-group">
+        <label>Добавка (₽)</label>
+        <input type="number" id="extra" min="0" value="0" placeholder="например, 50">
+      </div>
+    </div>
+
+    <button onclick="calculate()">Рассчитать стоимость заказа</button>
+
+    <div class="result" id="result">
+      <div class="cost-display" id="mainCost">0 ₽</div>
+      <div class="info" id="info"></div>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const drinkPrice = parseFloat(document.getElementById('drink').value);
+      const quantity = parseInt(document.getElementById('quantity').value);
+      const extra = parseFloat(document.getElementById('extra').value) || 0;
+
+      if (isNaN(quantity) || quantity <= 0) {
+        alert('❌ Пожалуйста, введите корректное количество!');
+        return;
+      }
+
+      const total = (drinkPrice + extra) * quantity;
+
+      document.getElementById('mainCost').textContent = Math.round(total) + ' ₽';
+
+      let infoText = `${quantity} шт. × ${drinkPrice + extra} ₽ = ${Math.round(total)} ₽`;
+      if (total >= 1000) {
+        infoText += ' ⚠️ Крупный заказ — уточните скидку у бариста.';
+      } else if (total >= 500) {
+        infoText += ' 💡 Можно взять десерт со скидкой.';
+      } else {
+        infoText += ' ✅ Отличный выбор!';
+      }
+      document.getElementById('info').textContent = infoText;
+      document.getElementById('result').classList.add('show');
+    }
+
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('keypress', e => {
+        if (e.key === 'Enter') calculate();
+      });
+    });
+  </script>
+</body>
+</html>
